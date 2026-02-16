@@ -1,20 +1,18 @@
 package main
 
 import (
-	"fmt"
 	"log"
 	"net/http"
 )
 
 func main() {
+	const port = "8080"
 	mux := http.NewServeMux()
-	server := http.Server{
+	srv := &http.Server{
 		Handler: mux,
-		Addr:    ":8080",
+		Addr:    ":" + port,
 	}
-	err := server.ListenAndServe()
-	if err != nil {
-		log.Fatalf("couldn't start a server: %v", err)
-	}
-	fmt.Println("Starting a server...")
+
+	log.Printf("Serving on port: %s\n", port)
+	log.Fatal(srv.ListenAndServe())
 }
