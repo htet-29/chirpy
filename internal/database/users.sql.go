@@ -12,7 +12,7 @@ import (
 	"github.com/google/uuid"
 )
 
-const createUse = `-- name: CreateUse :one
+const createUser = `-- name: CreateUser :one
 INSERT INTO users (id, created_at, updated_at, email)
 VALUES (
   $1, $2, $3, $4
@@ -20,15 +20,15 @@ VALUES (
 RETURNING id, created_at, updated_at, email
 `
 
-type CreateUseParams struct {
+type CreateUserParams struct {
 	ID        uuid.UUID
 	CreatedAt time.Time
 	UpdatedAt time.Time
 	Email     string
 }
 
-func (q *Queries) CreateUse(ctx context.Context, arg CreateUseParams) (User, error) {
-	row := q.db.QueryRowContext(ctx, createUse,
+func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, error) {
+	row := q.db.QueryRowContext(ctx, createUser,
 		arg.ID,
 		arg.CreatedAt,
 		arg.UpdatedAt,
@@ -42,4 +42,13 @@ func (q *Queries) CreateUse(ctx context.Context, arg CreateUseParams) (User, err
 		&i.Email,
 	)
 	return i, err
+}
+
+const deleteAllUsers = `-- name: DeleteAllUsers :exec
+DELETE FROM users
+`
+
+func (q *Queries) DeleteAllUsers(ctx context.Context) error {
+	_, err := q.db.ExecContext(ctx, deleteAllUsers)
+	return err
 }
