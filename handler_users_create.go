@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/htet-29/chirpy/internal/database"
 )
 
 type User struct {
@@ -17,13 +16,12 @@ type User struct {
 }
 
 func (cfg *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) {
-	if cfg.platform != "dev" {
-		respondWithError(w, http.StatusForbidden, "you don't have enough permission", nil)
-		return
-	}
-
 	type parameter struct {
 		Email string `json:"email"`
+	}
+
+	type response struct {
+		User
 	}
 
 	param := parameter{}
@@ -34,22 +32,18 @@ func (cfg *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	user, err := cfg.db.CreateUser(r.Context(), database.CreateUserParams{
-		ID:        uuid.New(),
-		CreatedAt: time.Now().UTC(),
-		UpdatedAt: time.Now().UTC(),
-		Email:     param.Email,
-	})
+	user, err := cfg.db.CreateUser(r.Context(), param.Email)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "couldn't create user", err)
 		return
 	}
 
-	returnUser := User{}
-	returnUser.ID = user.ID
-	returnUser.CreatedAt = user.CreatedAt
-	returnUser.UpdatedAt = user.UpdatedAt
-	returnUser.Email = user.Email
-
-	respondWithJSON(w, http.StatusCreated, returnUser)
+	respondWithJSON(w, http.StatusCreated, response{
+		User: User{
+			ID:        user.ID,
+			CreatedAt: user.CreatedAt,
+			UpdatedAt: user.UpdatedAt,
+			Email:     user.Email,
+		},
+	})
 }
